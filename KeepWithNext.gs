@@ -1,6 +1,6 @@
 /*
   by Ophir Lifshitz
-  Jan 27, 2023, May 11, 2023
+  Jan 27, 2023, May 11, 2023, Jul 23, 2023
 
   Sets "Keep with next" on all non-empty paragraphs and disables it on all empty paragraphs.
   Runs within a single active Google Doc and processes all Google Docs in the same folder.
@@ -52,6 +52,7 @@ function main() {
 }
 
 function processDoc(docId) {
+  // Note: Need to click Services in left panel and add Google Docs API or else `Docs` is undefined.
   let doc = Docs.Documents.get(docId);
   let elements = doc.body.content;
 
@@ -71,19 +72,20 @@ function processDoc(docId) {
       let keepWithNextExpectedToBe = isEmpty ? false : true; // Easier to read
 
       // Compare expected value to current value
-      if (element.paragraph.paragraphStyle.keepWithNext !== keepWithNextExpectedToBe) {
+      if (element.paragraph.paragraphStyle.keepLinesTogether !== keepWithNextExpectedToBe) {
         changeCounts[isEmpty].push(i);
 
         // Form a style-change request object
         let request = {
           "updateParagraphStyle": {
             "paragraphStyle": {
-              "keepWithNext": keepWithNextExpectedToBe,
+              "keepWithNext":      keepWithNextExpectedToBe,
+              "keepLinesTogether": keepWithNextExpectedToBe,
             },
             "fields": "keepWithNext",
             "range": {
               "startIndex": element.startIndex,
-              "endIndex": element.endIndex,
+              "endIndex":   element.endIndex,
             }
           }
         }
