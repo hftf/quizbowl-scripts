@@ -1,9 +1,15 @@
 /*
   by Ophir Lifshitz
-  Jan 27, 2023, May 11, 2023, Jul 23, 2023
+  Jan 27, 2023, May 11, 2023, Jul 23, 2023, Sep 3, 2023
 
-  Sets "Keep with next" on all non-empty paragraphs and disables it on all empty paragraphs.
+  Sets "Keep with next" and "Keep lines together" on all non-empty paragraphs and disables
+  it on all empty paragraphs.
+
   Runs within a single active Google Doc and processes all Google Docs in the same folder.
+
+  You will need to:
+  1. Click Services in left panel and add Google Docs API.
+  2. Re-focus the document to activate the confirm dialog.
 */
 
 function main() {
