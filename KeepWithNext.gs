@@ -88,7 +88,7 @@ function processDoc(docId) {
               "keepWithNext":      keepWithNextExpectedToBe,
               "keepLinesTogether": keepWithNextExpectedToBe,
             },
-            "fields": "keepWithNext",
+            "fields": "keepWithNext,keepLinesTogether",
             "range": {
               "startIndex": element.startIndex,
               "endIndex":   element.endIndex,
