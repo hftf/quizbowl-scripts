@@ -1,6 +1,8 @@
 /*
   by Ophir Lifshitz
-  Jan 27, 2023, May 11, 2023, Jul 23, 2023, Sep 3, 2023
+  Updated: Jan 27, 2023, May 11, 2023, Jul 23, 2023, Sep 3, 2023, Nov 10, 2023, Mar 8, 2024
+  
+  Thanks to: Cody Voight, Rahul Keyal
 
   Sets "Keep with next" and "Keep lines together" on all non-empty paragraphs and disables
   it on all empty paragraphs.
@@ -53,8 +55,14 @@ function main() {
   }
   ui.alert(
     'Processing completed. Changed “Keep with next” for:\n\n' +
-    results.map((r, i) => `${i + 1}. ${queue[i].getName()}:\t${r[true].length} empty paragraphs and ${r[false].length} non-empty paragraphs`).join('\n')
+    results.map((r, i) => `${i + 1}. ${queue[i].getName()}:\t${msg(r)}`).join('\n')
   );
+}
+function msg(r) {
+  if ('true' in r)
+    return `${r[true].length} empty paragraphs and ${r[false].length} non-empty paragraphs`;
+  else if ('msg' in r)
+    return r[msg];
 }
 
 function processDoc(docId) {
@@ -65,6 +73,7 @@ function processDoc(docId) {
   // Array of style-change requests, will be batch executed at the end
   let requests = [];
   let changeCounts = {true: [], false: []}; // For logging only
+  let foundTossupsPara = false;
   for (let i = 0; i < elements.length; i ++) {
     let element = elements[i];
 
@@ -73,6 +82,13 @@ function processDoc(docId) {
         element.paragraph.elements.length === 1 &&
         element.paragraph.elements[0].textRun.content === '\n'
       );
+      let isTossupsPara = (
+        'textRun' in element.paragraph.elements[0] &&
+        element.paragraph.elements[0].textRun.content.trim() === 'Tossups'
+      );
+      if (isTossupsPara) {
+        foundTossupsPara = true;
+      }
       // If paragraph is empty,     keepWithNext should be false
       // If paragraph is not empty, keepWithNext should be true
       let keepWithNextExpectedToBe = isEmpty ? false : true; // Easier to read
@@ -98,6 +114,9 @@ function processDoc(docId) {
         requests.push(request);
       }
     }
+  }
+  if (!foundTossupsPara) {
+    return {msg: `Skipped the document "${doc.title}". Did not find a paragraph containing only the word "Tossups".`}
   }
   if (requests.length > 0) {
     Docs.Documents.batchUpdate({ 'requests': requests }, docId);
