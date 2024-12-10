@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+#output {
+	padding: 1em 1em 0.6em;
+	letter-spacing: .5em;
+	background: linear-gradient(to bottom, white 50%, #313338 50%) no-repeat;
+}
+canvas {
+	width: 22px;
+	height: 22px;
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.7.1/dist/jszip.min.js"></script>
+</head>
+<body>
+<p id="output"></p>
+<template id="icon">
+	<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 36 36">
+		<path d="M36 32c0 2.209-1.791 4-4 4H4c-2.209 0-4-1.791-4-4V4c0-2.209 1.791-4 4-4h28c2.209 0 4 1.791 4 4v28z"/>
+		<text x="49%" y="58%" dominant-baseline="middle" font-size="30" text-anchor="middle" letter-spacing="-.4" font-family="Whitney Black">a</text>
+		<!-- font-variant="tabular-nums" -->
+	</svg>
+</template>
+<p>
+	<button onclick="download(window.svgzip)">Download SVG ZIP</button>
+	<button onclick="download(window.pngzip)">Download PNG ZIP</button>
+</p>
+<script>
+var icons = [
+	{'file': 'play_count', 'label': '#',   'bg': '#626963', 'fg': '#F7EDDD', 'stroke': true, 'font-variant': 'lining-nums'},
+
+	{'file': 'tossup_15',  'label': '15',  'bg': '#5F803B', 'fg': '#F7EDDD'},
+	{'file': 'tossup_10',  'label': '10',  'bg': '#F7EDDD', 'fg': '#626963'},
+	{'file': 'tossup_neg5','label': '−5',  'bg': '#B44B4F', 'fg': '#EDE6E3'},
+	// {'file': 'tossup_FTP', 'label': 'FTP', 'bg': '#DADAD9', 'fg': '#4E4E4E', 'font-size': '21', 'font-family': 'Novel SansCond Pro', 'font-weight': '600'},
+	{'file': 'tossup_FTP', 'label': 'FTP:', 'bg': '#DADAD9', 'fg': '#4E4E4E', 'font-size': '23', 'font-family': 'BentonSansComp', 'font-weight': '500'},
+	{'file': 'tossup_DNC', 'label': 'DNC', 'bg': '#D0ABA0', 'fg': '#2E2E2E', 'font-size': '23', 'font-family': 'BentonSansComp', 'font-weight': '500'},
+	// {'file': 'DNC', 'bg': '#DADAD9', 'fg': '#626963', 'font-size': '22', 'font-family': 'FFQuadraatSansPro-CondensedLightItalic'},
+
+	// {'file': 'bonus_E1',  'label': 'E',   'bg': '#F7EDDD', 'fg': '#626963'},
+	// {'file': 'bonus_M1',  'label': 'M',   'bg': '#D6D5B3', 'fg': '#626963'},
+	// {'file': 'bonus_H1',  'label': 'H',   'bg': '#7EB77F', 'fg': '#626963'},
+	{'file': 'bonus_E',   'label': 'E',   'bg': '#F4FF52', 'fg': '#023C40'},
+	{'file': 'bonus_M',   'label': 'M',   'bg': '#EDA821', 'fg': '#191919'},
+	{'file': 'bonus_H',   'label': 'H',   'bg': '#1E2EDE', 'fg': '#F3F8F2'},
+	{'file': 'bonus_Ealt','label': 'e',   'bg': '#F4FF52', 'fg': '#023C40'},
+	{'file': 'bonus_Malt','label': 'm',   'bg': '#EDA821', 'fg': '#191919'},
+	{'file': 'bonus_Halt','label': 'h',   'bg': '#1E2EDE', 'fg': '#F3F8F2'},
+
+	{'file': 'missed_E',   'label': 'E',   'bg': '#F4FF5255', 'fg': '#023C4055'},
+	{'file': 'missed_M',   'label': 'M',   'bg': '#EDA82155', 'fg': '#19191955'},
+	{'file': 'missed_H',   'label': 'H',   'bg': '#1E2EDE55', 'fg': '#F3F8F255'},
+	{'file': 'missed_Ealt','label': 'e',   'bg': '#F4FF5255', 'fg': '#023C4055'},
+	{'file': 'missed_Malt','label': 'm',   'bg': '#EDA82155', 'fg': '#19191955'},
+	{'file': 'missed_Halt','label': 'h',   'bg': '#1E2EDE55', 'fg': '#F3F8F255'},
+
+	{'file': 'bonus_0',    'label': '0',   'bg': '#626963', 'fg': '#F7EDDD'},
+	{'file': 'pass',       'label': '\u25B6\uFE0E',   'bg': '#626963', 'fg': '#F7EDDD', 'font-size': '20'},
+	{'file': 'pass1',      'label': '\u23E9\uFE0E',   'bg': '#626963', 'fg': '#F7EDDD', 'font-size': '29', 'font-family': 'Segoe UI Symbol'},
+	// {'file': 'bullet',      'label': '●',   'bg': '#626963', 'fg': '#F7EDDD', 'font-family': 'NovelSansPro'},
+]
+/* create a zip file with all the icons */
+var svgzip = new JSZip();
+var pngzip = new JSZip();
+var output = document.getElementById('output');
+
+/* create an svg for each icon */
+icons.forEach(function(icon) {
+	
+	var clone = document.getElementById('icon').content.cloneNode(true);
+	clone.querySelector('text').textContent = icon.label;
+	clone.querySelector('path').style.fill = icon.bg;
+	clone.querySelector('text').style.fill = icon.fg;
+
+	if (icon.stroke) {
+		clone.querySelector('path').style.fill = icon.bg
+		clone.querySelector('path').style.stroke = icon.fg;
+		clone.querySelector('path').style.strokeWidth = '6px';
+		clone.querySelector('text').style.fill = icon.fg;
+		clone.querySelector('path').style.paintOrder = 'fill, stroke';
+	}
+
+	if (icon['font-size']) {
+		clone.querySelector('text').style.fontSize = icon['font-size'];
+	}
+	if (icon['font-family']) {
+		clone.querySelector('text').style.fontFamily = icon['font-family'];
+	}
+	if (icon['font-weight']) {
+		clone.querySelector('text').style.fontWeight = icon['font-weight'];
+	}
+	if (icon['font-variant']) {
+		clone.querySelector('text').style.fontVariant = icon['font-variant'];
+	}
+	
+	var canvas = document.createElement('canvas');
+	canvas.width = 176;
+	canvas.height = 176;
+	var ctx = canvas.getContext('2d');
+	var svg = clone.querySelector('svg');
+
+	var img = new Image();
+	img.onload = function() {
+		ctx.drawImage(img, 0, 0);
+		canvas.toBlob(function(blob) {
+			pngzip.file(icon.file + '.png', blob);
+		}, 'image/png');
+	};
+	img.src = 'data:image/svg+xml,' + encodeURIComponent(clone.querySelector('svg').outerHTML);
+	output.appendChild(canvas);
+
+	clone.querySelector('svg').setAttribute('width', 22);
+	clone.querySelector('svg').setAttribute('height', 22);
+	svgzip.file(icon.file + '.svg', clone.querySelector('svg').outerHTML);
+
+	output.appendChild(clone);
+
+})
+
+/* function to download the zip file */
+function download(zip) {
+	zip.generateAsync({type:"base64"}).then(function (base64) {
+		window.location = "data:application/zip;base64," + base64;
+	})
+}
+</script>
+</body>
+</html>
