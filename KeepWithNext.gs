@@ -1,8 +1,8 @@
 /*
   by Ophir Lifshitz
-  Updated: Jan 27, 2023, May 11, 2023, Jul 23, 2023, Sep 3, 2023, Nov 10, 2023, Mar 8, 2024
+  Updated: Jan 27, 2023, May 11, 2023, Jul 23, 2023, Sep 3, 2023, Nov 10, 2023, Mar 8, 2024, Jul 26, 2025
   
-  Thanks to: Cody Voight, Rahul Keyal
+  Thanks to: Cody Voight, Rahul Keyal, Ani Perumalla
 
   Sets "Keep with next" and "Keep lines together" on all non-empty paragraphs and disables
   it on all empty paragraphs.
@@ -26,11 +26,18 @@ function main() {
   // 2. Get all files in the parent folder
   let files = folder.getFiles();
   let queue = [];
+  let skipped = false;
+  let minFileSize = 15000;
   while (files.hasNext()){
     let file = files.next();
 
-    if (file.getSize() > 15000) {
+    // basic heuristic to skip non-packets sometimes stored in same folder
+    // but see https://minkowski.space/quizbowl/manuals/style/packet.html#folder
+    if (file.getSize() >= minFileSize) {
       queue.push(file);
+    }
+    else {
+      skipped = true;
     }
   }
 
@@ -40,7 +47,8 @@ function main() {
     'Confirm files to process',
     'Are you sure you want to process all of the following files?\n\n' +
     queue.map((f, i) => (i + 1) + '.\t' + f.getName()).join('\n') +
-    '\n\nIt may take around a minute to run.',
+    '\n\nIt may take around a minute to run.' +
+    (skipped) ? `\n\nNote: Skipping documents under ${minFileSize} file size.` : '',
     ui.ButtonSet.YES_NO);
   
   // 4. Process files if user confirms
