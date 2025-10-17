@@ -11,7 +11,7 @@
 #    i.e. as part of the tossup or the bonus lead-in
 # 3. convert the packet to JSON using YAPP, then apply this script
 
-TBpacketjsonfile = "~/Downloads/T.json"
+TBpacketjsonfile="~/Downloads/T.json"
 < $TBpacketjsonfile jq -c '.tossups[] | {tossups: [.]}' | nl | while read i line; do
 TEAM=$(echo "$line" | sed -n 's/.*Do not read to \([^.]*\).*/\1/p' | sed 's/ /-/g');
 echo "$line" > "TB-Tossup-$i-$TEAM.json";
