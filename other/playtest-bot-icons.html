@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 #output {
-	padding: 1em 1em 0.6em;
+	padding: 1em 0em 0.6em;
 	letter-spacing: .5em;
 	background: linear-gradient(to bottom, white 50%, #313338 50%) no-repeat;
 }
@@ -21,7 +21,7 @@ canvas {
 <template id="icon">
 	<svg xmlns="http://www.w3.org/2000/svg" width="176" height="176" viewBox="0 0 36 36">
 		<path d="M36 32c0 2.209-1.791 4-4 4H4c-2.209 0-4-1.791-4-4V4c0-2.209 1.791-4 4-4h28c2.209 0 4 1.791 4 4v28z"/>
-		<text x="49%" y="58%" dominant-baseline="middle" font-size="30" text-anchor="middle" letter-spacing="-.4" font-family="Whitney Black">a</text>
+		<text x="50%" y="58%" dominant-baseline="middle" font-size="30" text-anchor="middle" letter-spacing="0" font-family="Whitney Black">a</text>
 		<!-- font-variant="tabular-nums" -->
 	</svg>
 </template>
@@ -32,6 +32,8 @@ canvas {
 <script>
 var icons = [
 	{'file': 'play_count', 'label': '#',   'bg': '#626963', 'fg': '#F7EDDD', 'stroke': true, 'font-variant': 'lining-nums'},
+	// {'file': 'tossup', 'label': 'TU',   'bg': '#626963', 'fg': '#F7EDDD', 'stroke': true, 'font-size': '24', 'font-variant': 'lining-nums', 'letter-spacing': '-1'},
+	// {'file': 'bonus',  'label': 'B',   'bg': '#626963', 'fg': '#F7EDDD', 'stroke': true, 'font-size': '24', 'font-variant': 'lining-nums'},
 
 	{'file': 'tossup_15',  'label': '15',  'bg': '#5F803B', 'fg': '#F7EDDD'},
 	{'file': 'tossup_10',  'label': '10',  'bg': '#F7EDDD', 'fg': '#626963'},
@@ -39,6 +41,7 @@ var icons = [
 	// {'file': 'tossup_FTP', 'label': 'FTP', 'bg': '#DADAD9', 'fg': '#4E4E4E', 'font-size': '21', 'font-family': 'Novel SansCond Pro', 'font-weight': '600'},
 	{'file': 'tossup_FTP', 'label': 'FTP:', 'bg': '#DADAD9', 'fg': '#4E4E4E', 'font-size': '23', 'font-family': 'BentonSansComp', 'font-weight': '500'},
 	{'file': 'tossup_DNC', 'label': 'DNC', 'bg': '#D0ABA0', 'fg': '#2E2E2E', 'font-size': '23', 'font-family': 'BentonSansComp', 'font-weight': '500'},
+	{'file': 'ANS',        'label': 'ANS:', 'bg': '#626963', 'fg': '#F7EDDD', 'font-size': '23', 'font-family': 'BentonSansComp', 'font-weight': '500', 'letter-spacing': '-1'},
 	// {'file': 'DNC', 'bg': '#DADAD9', 'fg': '#626963', 'font-size': '22', 'font-family': 'FFQuadraatSansPro-CondensedLightItalic'},
 
 	// {'file': 'bonus_E1',  'label': 'E',   'bg': '#F7EDDD', 'fg': '#626963'},
@@ -46,17 +49,21 @@ var icons = [
 	// {'file': 'bonus_H1',  'label': 'H',   'bg': '#7EB77F', 'fg': '#626963'},
 	{'file': 'bonus_E',   'label': 'E',   'bg': '#F4FF52', 'fg': '#023C40'},
 	{'file': 'bonus_M',   'label': 'M',   'bg': '#EDA821', 'fg': '#191919'},
-	{'file': 'bonus_H',   'label': 'H',   'bg': '#1E2EDE', 'fg': '#F3F8F2'},
+	{'file': 'bonus_H',   'label': 'H',   'bg': '#1E2EDE', 'fg': '#ECF4F0'},
 	{'file': 'bonus_Ealt','label': 'e',   'bg': '#F4FF52', 'fg': '#023C40'},
 	{'file': 'bonus_Malt','label': 'm',   'bg': '#EDA821', 'fg': '#191919'},
-	{'file': 'bonus_Halt','label': 'h',   'bg': '#1E2EDE', 'fg': '#F3F8F2'},
+	{'file': 'bonus_Halt','label': 'h',   'bg': '#1E2EDE', 'fg': '#ECF4F0'},
 
 	{'file': 'missed_E',   'label': 'E',   'bg': '#F4FF5255', 'fg': '#023C4055'},
 	{'file': 'missed_M',   'label': 'M',   'bg': '#EDA82155', 'fg': '#19191955'},
-	{'file': 'missed_H',   'label': 'H',   'bg': '#1E2EDE55', 'fg': '#F3F8F255'},
+	{'file': 'missed_H',   'label': 'H',   'bg': '#1E2EDE55', 'fg': '#ECF4F055'},
 	{'file': 'missed_Ealt','label': 'e',   'bg': '#F4FF5255', 'fg': '#023C4055'},
 	{'file': 'missed_Malt','label': 'm',   'bg': '#EDA82155', 'fg': '#19191955'},
-	{'file': 'missed_Halt','label': 'h',   'bg': '#1E2EDE55', 'fg': '#F3F8F255'},
+	{'file': 'missed_Halt','label': 'h',   'bg': '#1E2EDE55', 'fg': '#ECF4F055'},
+
+	//{'file': 'E',      {'label': '',   'bg': '#EDCF8E', 'fg': '#191919'},
+	//{'file': 'M',      {'label': 'M',   'bg': '#D0ABA0', 'fg': '#023C40'},
+	//{'file': 'H',      {'label': 'H',   'bg': '#BA7BA1', 'fg': '#ECF4F0'},
 
 	{'file': 'bonus_0',    'label': '0',   'bg': '#626963', 'fg': '#F7EDDD'},
 	{'file': 'pass',       'label': '\u25B6\uFE0E',   'bg': '#626963', 'fg': '#F7EDDD', 'font-size': '20'},
@@ -95,6 +102,9 @@ icons.forEach(function(icon) {
 	}
 	if (icon['font-variant']) {
 		clone.querySelector('text').style.fontVariant = icon['font-variant'];
+	}
+	if (icon['letter-spacing']) {
+		clone.querySelector('text').style.letterSpacing = icon['letter-spacing'];
 	}
 	
 	var canvas = document.createElement('canvas');
